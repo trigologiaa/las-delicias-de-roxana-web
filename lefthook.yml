@@ -4,3 +4,20 @@ commit-msg:
     - name: commitlint
       run: pnpm exec commitlint --strict --edit {1}
 min_version: 2.2.4
+pre-commit:
+  piped: true
+  jobs:
+    - name: biome
+      glob: "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,yml,yaml,md}"
+      run: >-
+        pnpm exec biome check --write --error-on-warnings --no-errors-on-unmatched
+        --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    - name: eslint
+      glob: "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+      run: pnpm exec eslint --fix --max-warnings=0 --no-warn-ignored {staged_files}
+      stage_fixed: true
+pre-push:
+  jobs:
+    - name: verify
+      run: ./scripts/verify.sh fast
