@@ -7,20 +7,21 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "next dev --port 3001",
+    "api:check": "pnpm api:generate --check",
+    "api:generate": "openapi-typescript openapi.json --output src/lib/api/generated/schema.ts",
+    "arch:check": "depcruise src",
     "build": "next build",
-    "start": "next start --port 3001",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "dev": "next dev --port 3001",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "arch:check": "depcruise src",
+    "prepare": "lefthook install",
+    "start": "next start --port 3001",
     "test": "vitest run",
-    "test:unit": "vitest run --project unit",
-    "test:integration": "vitest run --project integration",
     "test:acceptance": "vitest run --project acceptance",
-    "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "api:generate": "openapi-typescript openapi.json --output src/lib/api/generated/schema.ts",
-    "api:check": "pnpm api:generate --check"
+    "test:integration": "vitest run --project integration",
+    "test:unit": "vitest run --project unit",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -38,6 +39,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.11",
@@ -46,6 +49,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "babel-plugin-react-compiler": "1.0.0",
     "dependency-cruiser": "^18.9.0",
+    "lefthook": "2.2.4",
     "msw": "^3.0.8",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.5",
