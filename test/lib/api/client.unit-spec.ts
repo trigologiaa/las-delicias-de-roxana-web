@@ -10,8 +10,8 @@ describe("createApiClient", (): void => {
     "names API_URL when its value is %j",
     (value: string | undefined): void => {
       vi.stubEnv("API_URL", value);
-      const create = () => createApiClient();
-      expect(create).toThrow("API_URL");
+
+      expect((): unknown => createApiClient()).toThrow("API_URL");
     },
   );
 });

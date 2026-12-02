@@ -34,21 +34,22 @@ describe("API client", (): void => {
     ["http://other-api.test:4000", "1.2.3"],
   ])(
     "calls the API declared in API_URL (%s)",
-    async (url, version): Promise<void> => {
+    async (url: string, version: string): Promise<void> => {
       vi.stubEnv("API_URL", url);
       api.use(
         http.get(
           `${url}/v1/health`,
-          (): HttpResponse<{ status: string; version: string }> => {
-            return HttpResponse.json({
+          (): HttpResponse<{ status: string; version: string }> =>
+            HttpResponse.json({
               status: "ok",
               version,
-            });
-          },
+            }),
         ),
       );
-      const { data } = await createApiClient().GET("/v1/health");
-      expect(data).toEqual({
+      const { data }: { data?: unknown } =
+        await createApiClient().GET("/v1/health");
+
+      expect(data).toStrictEqual({
         status: "ok",
         version,
       });

@@ -4,7 +4,7 @@ import { type ZodSafeParseResult, type ZodURL, z } from "zod";
 import type { paths } from "./generated/schema";
 
 const apiUrl: ZodURL = z.url({
-  protocol: /^https?$/,
+  protocol: /^https?$/u,
 });
 
 export function createApiClient(): Client<paths> {

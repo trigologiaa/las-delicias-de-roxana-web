@@ -16,7 +16,12 @@ describe(".env.example", (): void => {
       "NEXT_PUBLIC_SITE_URL",
       "NEXT_PUBLIC_WHATSAPP_NUMBER",
     ];
-    expect(Object.keys(parseEnv(content)).toSorted()).toEqual(needed);
+
+    expect(
+      Object.keys(parseEnv(content)).toSorted((a: string, b: string): number =>
+        a.localeCompare(b),
+      ),
+    ).toStrictEqual(needed);
   });
 
   it("is enough to create the API client once copied", async (): Promise<void> => {
@@ -24,6 +29,7 @@ describe(".env.example", (): void => {
       await readFile(".env.example", "utf8"),
     );
     vi.stubEnv("API_URL", example.API_URL);
+
     expect(createApiClient).not.toThrow();
   });
 });

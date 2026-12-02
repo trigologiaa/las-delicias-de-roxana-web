@@ -81,7 +81,7 @@ El navegador solo habla con Next (BFF); Next habla con la API. Las lecturas van 
 
 El código se promueve entre ramas en el siguiente orden:
 
-```
+```text
 main -> test -> prod
 ```
 
