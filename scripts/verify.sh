@@ -21,7 +21,7 @@ if [ ! -d node_modules ] || [ -n "${CI:-}" ]; then
   pnpm install --frozen-lockfile
 fi
 
-step "Lint y formato (Biome + ESLint)"
+step "Lint y formato (Biome + ESLint + markdownlint)"
 pnpm lint
 
 step "Tipos (tsc)"

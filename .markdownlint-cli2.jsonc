@@ -1,0 +1,12 @@
+{
+  "config": {
+    "default": true,
+    "MD013": {
+      "code_blocks": false,
+      "line_length": 80,
+      "tables": false
+    }
+  },
+  "globs": ["**/*.md"],
+  "ignores": [".next", "build", "coverage", "node_modules", "out", "propio"]
+}

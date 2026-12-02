@@ -17,6 +17,10 @@ pre-commit:
       glob: "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
       run: pnpm exec eslint --fix --max-warnings=0 --no-warn-ignored {staged_files}
       stage_fixed: true
+    - name: markdownlint
+      glob: "*.md"
+      run: pnpm exec markdownlint-cli2 --fix --no-globs {staged_files}
+      stage_fixed: true
 pre-push:
   jobs:
     - name: verify
