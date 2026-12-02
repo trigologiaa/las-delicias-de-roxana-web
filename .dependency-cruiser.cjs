@@ -1,8 +1,10 @@
+"use strict";
+
 module.exports = {
   forbidden: [
     {
       from: {
-        path: "(\\.logic\\.ts$|^src/lib/format/)",
+        path: String.raw`(\.logic\.ts$|^src/lib/format/)`,
       },
       name: "logic-is-pure",
       severity: "error",
@@ -18,7 +20,10 @@ module.exports = {
       severity: "error",
       to: {
         path: "^src/features/([^/]+)/",
-        pathNot: ["^src/features/$1/", "^src/features/[^/]+/index\\.ts$"],
+        pathNot: [
+          "^src/features/$1/",
+          String.raw`^src/features/[^/]+/index\.ts$`,
+        ],
       },
     },
     {
@@ -27,7 +32,7 @@ module.exports = {
       from: { path: "^src/app/" },
       to: {
         path: "^src/features/",
-        pathNot: "^src/features/[^/]+/index\\.ts$",
+        pathNot: String.raw`^src/features/[^/]+/index\.ts$`,
       },
     },
     {
@@ -37,12 +42,12 @@ module.exports = {
       name: "components-without-server-code",
       severity: "error",
       to: {
-        path: "(^src/features/[^/]+/data\\.ts$|^src/lib/(api|session)/)",
+        path: String.raw`(^src/features/[^/]+/data\.ts$|^src/lib/(api|session)/)`,
       },
     },
     {
       from: {
-        pathNot: "(^src/lib/api/|^src/features/[^/]+/(data|actions)\\.ts$)",
+        pathNot: String.raw`(^src/lib/api/|^src/features/[^/]+/(data|actions)\.ts$)`,
       },
       name: "generated-client-is-encapsulated",
       severity: "error",

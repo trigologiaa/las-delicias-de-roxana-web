@@ -13,6 +13,7 @@ describe("pnpm api:generate", (): void => {
     });
     await run("pnpm", ["api:generate"]);
     const generated: string = await readFile(GENERATED_SCHEMA_PATH, "utf8");
+
     expect(generated).toContain('"/v1/health"');
     expect(generated).toContain("HealthResponseDto");
   });

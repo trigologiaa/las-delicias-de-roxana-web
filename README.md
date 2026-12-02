@@ -16,15 +16,19 @@ cp .env.example .env
 pnpm dev
 ```
 
-La web queda en <http://localhost:3001>. Las variables de entorno están documentadas en `.env.example`. Nada secreto lleva el prefijo `NEXT_PUBLIC_` ya esas variables llegan al navegador.
+La web queda en <http://localhost:3001>. Las variables de entorno están
+documentadas en `.env.example`. Nada secreto lleva el prefijo `NEXT_PUBLIC_`, ya
+que esas variables llegan al navegador.
 
 Para ejecutar la versión compilada se usa `pnpm build && pnpm start`.
 
-## Ciente de la API
+## Cliente de la API
 
-El contrato en `openapi.json`, y de este salen los tipos de `src/lib/api/generated/` (no se editan a mano). Las llamadas se hacen desde el servidor con `createApiClient()`.
+El contrato está en `openapi.json`, y de este salen los tipos de
+`src/lib/api/generated/` (no se editan a mano). Las llamadas se hacen desde el
+servidor con `createApiClient()`.
 
-Para la generación del cliente:
+Para generar el cliente:
 
 ```bash
 pnpm api:generate
@@ -48,7 +52,9 @@ src/
 test/                  Espejo de src/
 ```
 
-El navegador solo habla con Next (BFF); Next habla con la API. Las lecturas van en `data.ts` y las escrituras en `actions.ts` (Server Actions). Todavía sin TanStack Query.
+El navegador solo habla con Next (BFF); Next habla con la API. Las lecturas van
+en `data.ts` y las escrituras en `actions.ts` (Server Actions). Todavía sin
+TanStack Query.
 
 `pnpm arch:check` verifica que:
 
@@ -60,28 +66,71 @@ El navegador solo habla con Next (BFF); Next habla con la API. Las lecturas van 
 
 ## Scripts
 
-| Comando                       | Qué hace                                        |
-| ----------------------------- | ----------------------------------------------- |
-| `./scripts/verify.sh`         | Verificación completa                           |
-| `./scripts/verify.sh fast`    | Lint, tipos, arquitectura y tests unitarios     |
-| `pnpm dev`                    | Servidor de desarrollo                          |
-| `pnpm build` / `pnpm start`   | Compila / sirve la versión compilada            |
-| `pnpm lint` / `pnpm lint:fix` | Biome: revisar / corregir                       |
-| `pnpm typecheck`              | TypeScript sin emitir                           |
-| `pnpm arch:check`             | Límites entre carpetas                          |
-| `pnpm test`                   | Todos los tests                                 |
-| `pnpm test:unit`              | Tests unitarios                                 |
-| `pnpm test:integration`       | Adaptadores contra una API simulada             |
-| `pnpm test:acceptance`        | Criterios de aceptación                         |
-| `pnpm check`                  | Lint, tipos y tests                             |
-| `pnpm api:generate`           | Genera los tipos de la API                      |
-| `pnpm api:check`              | Falla si los tipos no coinciden con el contrato |
+| Comando                                                 | Qué hace                                        |
+| ------------------------------------------------------- | ----------------------------------------------- |
+| `./scripts/verify.sh`                                   | Verificación completa                           |
+| `./scripts/verify.sh fast`                              | Lint, tipos, arquitectura y tests unitarios     |
+| `pnpm dev`                                              | Servidor de desarrollo                          |
+| `pnpm build` / `pnpm start`                             | Compila / sirve la versión compilada            |
+| `pnpm lint` / `pnpm lint:fix`                           | Biome y ESLint: revisar / corregir              |
+| `pnpm lint:biome` / `pnpm lint:eslint` / `pnpm lint:md` | Cada linter por separado                        |
+| `pnpm typecheck`                                        | TypeScript sin emitir                           |
+| `pnpm arch:check`                                       | Límites entre carpetas                          |
+| `pnpm test`                                             | Todos los tests                                 |
+| `pnpm test:unit`                                        | Tests unitarios                                 |
+| `pnpm test:integration`                                 | Adaptadores contra una API simulada             |
+| `pnpm test:acceptance`                                  | Criterios de aceptación                         |
+| `pnpm check`                                            | Lint, tipos y tests                             |
+| `pnpm api:generate`                                     | Genera los tipos de la API                      |
+| `pnpm api:check`                                        | Falla si los tipos no coinciden con el contrato |
+
+## Calidad de código
+
+- **Biome** formatea y lintea todo el repositorio; **ESLint** agrega las reglas
+  que usan tipos, las de Next, las del compilador de React, las de Vitest,
+  unicorn y sonarjs, y revisa que las clases de Tailwind existan. Las reglas
+  apagadas están en `biome.json` y `eslint.config.mjs`.
+- Cualquier aviso hace fallar el lint.
+- Biome no revisa `src/lib/api/generated/` (generado desde `openapi.json`) ni
+  `src/components/ui/` (componentes de shadcn/ui).
+- `css.parser.tailwindDirectives` queda activado para que Biome entienda
+  `@theme`, `@apply` y el resto de las directivas de Tailwind.
+- `biome.json` lista una por una las reglas `nursery`. Al actualizar Biome
+  (versión fijada) se tiene que revisar la lista.
+- **markdownlint-cli2** revisa los `.md` versionados (el README y `.github/`).
+  Los párrafos se parten a 80 columnas (Biome, `proseWrap`); `MD013` revisa ese
+  largo, salvo en tablas y bloques de código
+
+## Hooks de Git
+
+Se instalan solos con `pnpm install` (o con `pnpm exec lefthook install`).
+
+| Hook         | Qué hace                                                                    |
+| ------------ | --------------------------------------------------------------------------- |
+| `pre-commit` | Biome, ESLint y markdownlint sobre los archivos staged; corrige y re-stagea |
+| `commit-msg` | commitlint                                                                  |
+| `pre-push`   | `./scripts/verify.sh fast`                                                  |
+
+No se usa `--no-verify`.
+
+## Mensajes de commit
+
+```text
+<tipo>(us-NN): <descripción en inglés, en imperativo>
+```
+
+- Tipos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+  `test`.
+- El scope es la user story, en minúscula y obligatorio.
+- Encabezado de hasta 72 caracteres, solo ASCII. Cuerpo y pie: líneas de hasta 100.
+
+Ejemplo: `chore(us-03): add biome and lefthook`
 
 ## Flujo de ramas
 
 El código se promueve entre ramas en el siguiente orden:
 
-```
+```text
 main -> test -> prod
 ```
 
@@ -93,9 +142,12 @@ main -> test -> prod
 
 ### Promociones
 
-- Las promociones `main -> test` y `test -> prod` se hacen con **merge commit**, nunca con squash ni rebase.
+- Las promociones `main -> test` y `test -> prod` se hacen con **merge commit**,
+  nunca con squash ni rebase.
 - Cada promoción se realiza con un Pull Request.
 
 ### Integración continua (CI)
 
-El check de CI (`check`) va a ser obligatorio en las tres ramas, pero **se activa cuando exista el CI**. Mientras no exista el job `check`, las reglas de ramas no lo exigen.
+El check de CI (`check`) va a ser obligatorio en las tres ramas, pero **se
+activa cuando exista el CI**. Mientras no exista el job `check`, las reglas de
+ramas no lo exigen.
