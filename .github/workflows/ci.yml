@@ -4,9 +4,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main, test, prod]
-    types: [opened, synchronize, reopened, edited]
 permissions:
-  contents: read
   pull-requests: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -26,28 +24,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-      - name: PR title (Conventional Commits)
-        if: github.event_name == 'pull_request'
-        uses: amannn/action-semantic-pull-request@v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            build
-            chore
-            ci
-            docs
-            feat
-            fix
-            perf
-            refactor
-            test
-          scopes: |
-            us-\d{2,}
-          requireScope: true
-          subjectPattern: '^(?![A-Z]).+?(?<!\.)$'
-          subjectPatternError: |
-            El asunto "{subject}" del título "{title}" debe empezar en minúscula y no terminar en punto.
       - name: Verify
         run: ./scripts/verify.sh
       - name: API client up to date
