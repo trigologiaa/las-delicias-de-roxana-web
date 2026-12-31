@@ -30,19 +30,16 @@ pnpm typecheck
 step "Arquitectura (límites entre carpetas)"
 pnpm arch:check
 
-step "Tests unitarios"
-pnpm test:unit
-
 if [ "$MODE" = "full" ]; then
   step "Cliente de API al día con el contrato"
   pnpm api:check
-  step "Tests de integración (API simulada)"
-  pnpm test:integration
-  step "Tests de aceptación"
-  pnpm test:acceptance
+  step "Tests con cobertura (unit, integration y acceptance)"
+  pnpm test --coverage
   step "Build"
   pnpm build
+else
+  step "Tests unitarios"
+  pnpm test:unit
 fi
 
 printf '\n\033[1;32m✔ verify (%s) OK\033[0m\n' "$MODE"
-

@@ -148,6 +148,14 @@ main -> test -> prod
 
 ### Integración continua (CI)
 
-El check de CI (`check`) va a ser obligatorio en las tres ramas, pero **se
-activa cuando exista el CI**. Mientras no exista el job `check`, las reglas de
-ramas no lo exigen.
+El workflow `.github/workflows/ci.yml` corre en cada push a `main` y en cada PR
+a `main`, `test` y `prod`. El job `check` ejecuta `./scripts/verify.sh`
+(instalación, lint, tipos, arquitectura, tests con cobertura y build), valida
+que el cliente generado esté al día con `pnpm api:generate` y
+`git diff --exit-code`, y revisa los mensajes de commit con commitlint con
+`amann/action-semantic-pull-request`.
+
+- El job `check` es obligatorio para mergear PRs a `test` y `prod`.
+- El commit sigue el formato de Conventional Commits:
+  `<tipo>(us-NN): <descripción en inglés, en imperativo>`.
+- Un pipeline rojo se arregla antes de seguir.
